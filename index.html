@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MyDesk — Trend Research Tool for Etsy & Ecommerce Sellers</title>
+<meta name="description" content="MyDesk shows Etsy and ecommerce sellers what's trending before it peaks, which phrases get listings found, and how every store is performing — all in one place." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://mydesk.vercel.app/" />
+<meta property="og:title" content="MyDesk — Trend Research Tool for Etsy & Ecommerce Sellers" />
+<meta property="og:description" content="Stop chasing trends that already peaked. MyDesk tells you what's worth selling, what phrases to use, and what styles are converting — before your competitors figure it out." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue-50:  #f0f6ff;
+  --blue-100: #dceafe;
+  --blue-200: #b8d4fd;
+  --blue-400: #6aaaf5;
+  --blue-500: #3b82f6;
+  --blue-600: #2563c8;
+  --blue-700: #1d4fa8;
+  --blue-800: #153b7e;
+
+  --grey-50:  #f8f9fb;
+  --grey-100: #eef0f4;
+  --grey-200: #dde1e8;
+  --grey-300: #c4cbd6;
+  --grey-400: #9aa3b0;
+  --grey-500: #6b7585;
+  --grey-600: #4a5260;
+  --grey-800: #1e2330;
+  --grey-900: #111621;
+
+  --white: #ffffff;
+  --accent: #2563c8;
+  --accent-hover: #1d4fa8;
+  --accent-light: #dceafe;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --warn: #d97706;
+  --warn-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+
+  --border: rgba(100,116,139,0.12);
+  --border-md: rgba(100,116,139,0.2);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--white);
+  color: var(--grey-800);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(1.25rem, 5vw, 4rem);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--grey-900);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links {
+  display: flex; align-items: center; gap: 0.25rem;
+}
+.nav-link {
+  font-size: 0.875rem; font-weight: 500;
+  color: var(--grey-500);
+  text-decoration: none;
+  padding: 0.4rem 0.85rem;
+  border-radius: 100px;
+  transition: color 0.15s, background 0.15s;
+}
+.nav-link:hover { color: var(--grey-800); background: var(--grey-100); }
+.nav-cta {
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 100px;
+  text-decoration: none;
+  margin-left: 0.5rem;
+  transition: background 0.15s;
+}
+.nav-cta:hover { background: var(--accent-hover); }
+
+section { padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 5vw, 4rem); }
+.container { max-width: 1080px; margin: 0 auto; }
+
+/* HERO */
+#hero {
+  padding-top: calc(64px + clamp(3.5rem, 7vw, 5.5rem));
+  padding-bottom: clamp(4rem, 8vw, 6rem);
+  padding-left: clamp(1.25rem, 5vw, 4rem);
+  padding-right: clamp(1.25rem, 5vw, 4rem);
+  background: linear-gradient(175deg, var(--blue-50) 0%, var(--white) 55%);
+  position: relative;
+  overflow: hidden;
+}
+#hero::after {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  right: -120px; top: -80px;
+  background: radial-gradient(circle, var(--blue-100) 0%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-inner {
+  max-width: 1080px; margin: 0 auto; width: 100%;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+  position: relative; z-index: 1;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  background: var(--white);
+  border: 1px solid var(--blue-200);
+  color: var(--blue-600);
+  font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 0.3rem 0.85rem; border-radius: 100px;
+  margin-bottom: 1.4rem;
+}
+.hero-tag-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--blue-500); flex-shrink: 0;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--grey-900);
+  margin-bottom: 1.25rem;
+}
+h1 em {
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 800;
+}
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--grey-500);
+  font-weight: 400;
+  max-width: 440px;
+  line-height: 1.75;
+  margin-bottom: 0;
+}
+.cta-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 600; font-size: 0.95rem;
+  padding: 0.8rem 1.8rem;
+  border-radius: 100px;
+  text-decoration: none; border: none; cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-ghost {
+  color: var(--grey-500);
+  font-family: var(--font-body);
+  font-size: 0.88rem; font-weight: 500;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  transition: color 0.15s;
+}
+.btn-ghost:hover { color: var(--grey-800); }
+.btn-ghost::after { content: '→'; transition: transform 0.15s; }
+.btn-ghost:hover::after { transform: translateX(3px); }
+.social-proof {
+  margin-top: 2.25rem;
+  display: flex; align-items: center; gap: 0.85rem;
+  font-size: 0.82rem; color: var(--grey-400);
+}
+.avatars { display: flex; }
+.avatars span {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--white);
+  margin-left: -7px; font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+}
+.avatars span:first-child { margin-left: 0; }
+
+.hero-visual { position: relative; order: 2; }
+.hero-pillars {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  margin: 1.5rem 0 1.75rem;
+  border-left: 2px solid var(--blue-100);
+  padding-left: 1rem;
+}
+.hero-pillar { display: flex; flex-direction: column; gap: 0.15rem; }
+.pillar-label {
+  font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.1em; color: var(--accent);
+}
+.pillar-text {
+  font-size: 0.85rem; color: var(--grey-500); line-height: 1.6;
+}
+.dash {
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  box-shadow: 0 4px 32px rgba(30,35,48,0.08), 0 1px 4px rgba(30,35,48,0.04);
+}
+.dash-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.1rem;
+}
+.dash-heading { font-weight: 700; font-size: 0.9rem; color: var(--grey-800); }
+.dash-live {
+  display: flex; align-items: center; gap: 0.35rem;
+  font-size: 0.72rem; color: var(--success); font-weight: 600;
+}
+.dash-live::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--success); flex-shrink: 0;
+}
+.trend-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.6rem 0.65rem; border-radius: var(--radius-sm);
+  margin-bottom: 0.4rem; transition: background 0.12s; cursor: default;
+}
+.trend-item:hover { background: var(--grey-50); }
+.trend-left { display: flex; align-items: center; gap: 0.65rem; }
+.trend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.t-name { font-size: 0.85rem; font-weight: 600; color: var(--grey-800); }
+.t-sub { font-size: 0.72rem; color: var(--grey-400); margin-top: 1px; }
+.trend-right { text-align: right; }
+.t-score { font-weight: 700; font-size: 0.95rem; line-height: 1; }
+.t-badge {
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; padding: 2px 6px; border-radius: 4px;
+  margin-top: 3px; display: inline-block;
+}
+.rising .t-score { color: var(--success); }
+.rising .t-badge { background: var(--success-light); color: var(--success); }
+.peaking .t-score { color: var(--warn); }
+.peaking .t-badge { background: var(--warn-light); color: var(--warn); }
+.fading .t-score { color: var(--danger); }
+.fading .t-badge { background: var(--danger-light); color: var(--danger); }
+.dash-rule { height: 1px; background: var(--grey-100); margin: 0.85rem 0; }
+.dash-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem; }
+.dash-stat {
+  background: var(--grey-50); border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+}
+.ds-num { font-weight: 700; font-size: 1.15rem; color: var(--grey-900); line-height: 1; }
+.ds-label { font-size: 0.68rem; color: var(--grey-400); margin-top: 3px; }
+.float-pill {
+  position: absolute;
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: 100px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.76rem; font-weight: 500; color: var(--grey-600);
+  box-shadow: 0 2px 10px rgba(30,35,48,0.07);
+  display: flex; align-items: center; gap: 0.4rem;
+  white-space: nowrap; z-index: 2;
+}
+.pill-dot-sm { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pill-top { top: -14px; right: 12px; }
+.pill-bottom { bottom: -13px; left: 8px; }
+
+/* PROBLEM */
+#problem { background: var(--grey-900); }
+.section-eyebrow {
+  font-size: 0.73rem; font-weight: 600;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--grey-400); margin-bottom: 0.7rem;
+}
+#problem .section-eyebrow { color: rgba(255,255,255,0.25); }
+h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+  font-weight: 600; letter-spacing: -0.02em; line-height: 1.2;
+  margin-bottom: 0.85rem;
+}
+#problem h2 { color: #fff; }
+.section-lead {
+  font-size: 1rem; color: var(--grey-500);
+  max-width: 540px; line-height: 1.75; margin-bottom: 3.5rem;
+}
+#problem .section-lead { color: rgba(255,255,255,0.35); }
+.problem-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px; background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius);
+  overflow: hidden;
+}
+.p-card {
+  background: var(--grey-900); padding: 1.75rem;
+  transition: background 0.2s;
+}
+.p-card:hover { background: #1a2030; }
+.p-num {
+  font-family: var(--font-display);
+  font-size: 2.2rem; font-weight: 300;
+  color: rgba(255,255,255,0.07); line-height: 1; margin-bottom: 1rem;
+}
+.p-card h3 {
+  font-size: 1rem; font-weight: 700; color: #fff;
+  margin-bottom: 0.55rem; font-family: var(--font-body);
+}
+.p-card p { font-size: 0.875rem; color: rgba(255,255,255,0.42); line-height: 1.7; }
+.pullquote {
+  margin-top: 3.5rem;
+  border-left: 2px solid var(--blue-500);
+  padding: 1.5rem 2rem;
+  background: rgba(59,130,246,0.06);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  max-width: 680px;
+}
+.pullquote q {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+  font-weight: 300; font-style: italic;
+  color: rgba(255,255,255,0.85); line-height: 1.55;
+  display: block; margin-bottom: 0.85rem;
+  quotes: none;
+}
+.pullquote cite { font-size: 0.8rem; color: rgba(255,255,255,0.28); font-style: normal; }
+
+/* SOLUTION */
+#solution { background: var(--grey-50); }
+.features-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem;
+}
+.f-card {
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius); padding: 1.65rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.f-card:hover {
+  border-color: var(--blue-200);
+  box-shadow: 0 4px 18px rgba(37,99,200,0.06);
+}
+.f-icon {
+  width: 40px; height: 40px;
+  background: var(--blue-50); border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; margin-bottom: 1rem;
+  border: 1px solid var(--blue-100);
+}
+.f-card h3 {
+  font-size: 1rem; font-weight: 700;
+  color: var(--grey-900); margin-bottom: 0.45rem;
+  font-family: var(--font-body);
+}
+.f-card p { font-size: 0.875rem; color: var(--grey-500); line-height: 1.7; }
+
+/* HOW IT WORKS */
+#how { background: var(--white); }
+.steps { display: flex; flex-direction: column; gap: 0; margin-top: 3rem; max-width: 680px; }
+.step {
+  display: grid; grid-template-columns: 52px 1fr;
+  gap: 1.4rem; padding-bottom: 2.4rem; position: relative;
+}
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute; left: 25px; top: 46px;
+  width: 1px; bottom: 0;
+  background: linear-gradient(to bottom, var(--grey-200), transparent);
+}
+.step-n {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--blue-50); border: 1.5px solid var(--blue-200);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.875rem; color: var(--blue-600);
+  flex-shrink: 0; position: relative; z-index: 1;
+}
+.step-body { padding-top: 0.55rem; }
+.step-body h3 {
+  font-size: 1rem; font-weight: 700;
+  color: var(--grey-900); margin-bottom: 0.35rem;
+  font-family: var(--font-body);
+}
+.step-body p { font-size: 0.875rem; color: var(--grey-500); line-height: 1.7; }
+
+/* PRICING */
+#pricing { background: var(--grey-50); }
+.pricing-wrap {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.25rem; margin-top: 3rem; align-items: start;
+}
+.p-tier {
+  background: var(--white); border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg); padding: 1.85rem; position: relative;
+}
+.p-tier.popular { border-color: var(--accent); border-width: 2px; }
+.popular-tag {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #fff;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 0.28rem 0.9rem; border-radius: 100px;
+  white-space: nowrap;
+}
+.tier-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--grey-400); margin-bottom: 0.4rem; }
+.tier-price {
+  font-family: var(--font-display);
+  font-size: 2.6rem; font-weight: 600;
+  letter-spacing: -0.03em; color: var(--grey-900); line-height: 1;
+  margin-bottom: 0.2rem;
+}
+.tier-price sup { font-size: 1.1rem; vertical-align: top; margin-top: 0.55rem; }
+.tier-cadence { font-size: 0.78rem; color: var(--grey-400); margin-bottom: 1.4rem; }
+.tier-rule { height: 1px; background: var(--grey-100); margin: 1.2rem 0; }
+.tier-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.65rem; }
+.tier-list li {
+  display: flex; align-items: flex-start; gap: 0.55rem;
+  font-size: 0.875rem; color: var(--grey-600);
+}
+.tier-list li::before { content: '✓'; color: var(--success); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.tier-list li.off { color: var(--grey-300); }
+.tier-list li.off::before { content: '–'; color: var(--grey-300); }
+.btn-outline {
+  display: block; text-align: center;
+  border: 1.5px solid var(--grey-300); color: var(--grey-700);
+  font-family: var(--font-body); font-weight: 600; font-size: 0.9rem;
+  padding: 0.7rem; border-radius: 100px; text-decoration: none;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  cursor: pointer;
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-filled {
+  display: block; text-align: center;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-body); font-weight: 600; font-size: 0.9rem;
+  padding: 0.7rem; border-radius: 100px; text-decoration: none;
+  border: none; cursor: pointer; transition: background 0.15s;
+}
+.btn-filled:hover { background: var(--accent-hover); }
+
+/* PROOF */
+#proof { background: var(--white); }
+.stats-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.25rem; margin: 3rem 0 3.5rem;
+}
+.stat-tile {
+  background: var(--grey-50); border: 1px solid var(--grey-100);
+  border-radius: var(--radius); padding: 1.5rem; text-align: center;
+}
+.stat-big {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 600;
+  color: var(--accent); line-height: 1; margin-bottom: 0.4rem;
+}
+.stat-desc { font-size: 0.82rem; color: var(--grey-500); line-height: 1.55; }
+.proof-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1px; background: var(--grey-200);
+  border: 1px solid var(--grey-200); border-radius: var(--radius); overflow: hidden;
+}
+.proof-item {
+  background: var(--white); padding: 1.5rem;
+}
+.proof-eyebrow { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--grey-300); margin-bottom: 0.4rem; }
+.proof-text { font-size: 0.9rem; color: var(--grey-600); line-height: 1.65; }
+
+/* CTA */
+#cta {
+  background: linear-gradient(145deg, var(--blue-700) 0%, var(--blue-600) 100%);
+  text-align: center;
+  padding: clamp(5rem, 10vw, 8rem) clamp(1.25rem, 5vw, 4rem);
+}
+#cta h2 {
+  color: #fff; max-width: 600px; margin: 0 auto 0.85rem;
+}
+#cta p { color: rgba(255,255,255,0.65); font-size: 1rem; margin-bottom: 2.25rem; }
+.email-row {
+  display: flex; gap: 0.65rem; justify-content: center; flex-wrap: wrap;
+  max-width: 460px; margin: 0 auto;
+}
+.email-field {
+  flex: 1; min-width: 210px;
+  background: rgba(255,255,255,0.14);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  border-radius: 100px; padding: 0.78rem 1.3rem;
+  font-family: var(--font-body); font-size: 0.9rem; color: #fff; outline: none;
+  transition: border-color 0.15s;
+}
+.email-field::placeholder { color: rgba(255,255,255,0.45); }
+.email-field:focus { border-color: rgba(255,255,255,0.75); }
+.btn-white {
+  background: #fff; color: var(--blue-700);
+  font-family: var(--font-body); font-weight: 700; font-size: 0.9rem;
+  padding: 0.78rem 1.6rem; border-radius: 100px;
+  border: none; cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-white:hover { background: var(--blue-50); transform: translateY(-1px); }
+.cta-footnote { font-size: 0.76rem; color: rgba(255,255,255,0.35); margin-top: 1rem; }
+
+/* FOOTER */
+footer {
+  background: var(--grey-900);
+  padding: 1.75rem clamp(1.25rem, 5vw, 4rem);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 0.75rem;
+}
+.footer-logo { font-weight: 800; font-size: 0.95rem; color: rgba(255,255,255,0.4); }
+.footer-logo span { color: var(--blue-400); }
+footer small { font-size: 0.78rem; color: rgba(255,255,255,0.2); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fu { opacity: 0; animation: fadeUp 0.6s ease forwards; }
+.d1 { animation-delay: 0.08s; }
+.d2 { animation-delay: 0.18s; }
+.d3 { animation-delay: 0.3s; }
+.d4 { animation-delay: 0.44s; }
+
+/* RESPONSIVE */
+@media (max-width: 760px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .hero-visual { order: 2; }
+  .hero-pillars { margin: 1.25rem 0 1.5rem; }
+  .features-grid { grid-template-columns: 1fr; }
+  .pricing-wrap { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .float-pill { display: none; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">My<span>Desk</span></a>
+  <div class="nav-links">
+    <a href="#solution" class="nav-link">Features</a>
+    <a href="#how" class="nav-link">How it works</a>
+    <a href="#pricing" class="nav-link">Pricing</a>
+  </div>
+  <a href="#cta" class="nav-cta">Join the Waitlist</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag fu d1">
+        <span class="hero-tag-dot"></span>
+        Made for young ecommerce sellers
+      </div>
+      <h1 class="fu d2">Spend less time <em>RESEARCHING.</em><br>More time selling.</h1>
+      <p class="hero-sub fu d3">
+        Stop watching your competitors list products you should have launched first. MyDesk tells you what's trending before it peaks, what words to use, and what styles are selling — so you stay a step ahead.
+      </p>
+
+      <!-- What / Who / Why -->
+      <div class="hero-pillars fu d3">
+        <div class="hero-pillar">
+          <span class="pillar-label">WHAT</span>
+          <span class="pillar-text">A research platform that tracks trends, phrases, and design styles across Etsy, Amazon, and TikTok Shop — updated daily.</span>
+        </div>
+        <div class="hero-pillar">
+          <span class="pillar-label">WHO</span>
+          <span class="pillar-text">Ecommerce sellers aged 18–35 who are tired of spending hours on research and still launching products that don't land.</span>
+        </div>
+        <div class="hero-pillar">
+          <span class="pillar-label">WHY</span>
+          <span class="pillar-text">No other tool combines trend timing, winning phrases, design direction, and store performance in one place — for less than $40/month.</span>
+        </div>
+      </div>
+
+      <div class="cta-row fu d4">
+        <a href="#cta" class="btn-primary">Join the Waitlist</a>
+        <a href="#how" class="btn-ghost">See how it works</a>
+      </div>
+      <div class="social-proof fu d4">
+        <div class="avatars">
+          <span style="background:#3b82f6;">JF</span>
+          <span style="background:#2563c8;">KL</span>
+          <span style="background:#6aaaf5;">AM</span>
+          <span style="background:#153b7e;">RC</span>
+        </div>
+        <span>400+ sellers already on the waitlist</span>
+      </div>
+    </div>
+
+    <div class="hero-visual fu d3">
+      <div class="float-pill pill-top">
+        <span class="pill-dot-sm" style="background:#16a34a;"></span>
+        Joined MyDesk — Week 6
+      </div>
+      <div class="dash">
+        <div class="dash-top">
+          <span class="dash-heading">@jakeshop · Store Revenue</span>
+          <span class="dash-live">+$4,280 this month</span>
+        </div>
+
+        <!-- Compact SVG line chart -->
+        <div style="margin-bottom:0.25rem;">
+          <span style="font-size:0.7rem;color:var(--grey-400);">Monthly revenue</span>
+        </div>
+        <svg viewBox="0 0 280 80" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:80px;display:block;overflow:visible;">
+          <defs>
+            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563c8" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#2563c8" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- grid lines -->
+          <line x1="0" y1="70" x2="280" y2="70" stroke="#eef0f4" stroke-width="1"/>
+          <line x1="0" y1="46" x2="280" y2="46" stroke="#eef0f4" stroke-width="1"/>
+          <line x1="0" y1="22" x2="280" y2="22" stroke="#eef0f4" stroke-width="1"/>
+          <!-- y labels -->
+          <text x="0" y="74" font-size="8" fill="#9aa3b0" font-family="Plus Jakarta Sans,sans-serif">$0</text>
+          <text x="0" y="50" font-size="8" fill="#9aa3b0" font-family="Plus Jakarta Sans,sans-serif">$2k</text>
+          <text x="0" y="26" font-size="8" fill="#9aa3b0" font-family="Plus Jakarta Sans,sans-serif">$4k</text>
+          <!-- filled area: flat then spike -->
+          <path d="M22,68 C40,68 55,67 75,67 C95,67 108,66 128,65 L148,10 C168,8 188,6 208,5 C228,4 248,3 258,3 L258,70 L22,70 Z" fill="url(#chartGrad)"/>
+          <!-- line -->
+          <path d="M22,68 C40,68 55,67 75,67 C95,67 108,66 128,65 L148,10 C168,8 188,6 208,5 C228,4 248,3 258,3" fill="none" stroke="#2563c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- grey dots — before MyDesk -->
+          <circle cx="22"  cy="68" r="3" fill="#c4cbd6" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="55"  cy="67" r="3" fill="#c4cbd6" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="88"  cy="67" r="3" fill="#c4cbd6" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="118" cy="66" r="3" fill="#c4cbd6" stroke="#fff" stroke-width="1.5"/>
+          <!-- join point — highlighted -->
+          <circle cx="148" cy="10" r="5" fill="#2563c8" stroke="#fff" stroke-width="2"/>
+          <!-- blue dots — after MyDesk -->
+          <circle cx="178" cy="8"  r="3" fill="#2563c8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="208" cy="5"  r="3" fill="#2563c8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="258" cy="3"  r="3" fill="#16a34a" stroke="#fff" stroke-width="1.5"/>
+          <!-- join label -->
+          <line x1="148" y1="14" x2="148" y2="65" stroke="#2563c8" stroke-width="1" stroke-dasharray="3,2"/>
+          <rect x="108" y="54" width="80" height="14" rx="3" fill="#dceafe"/>
+          <text x="148" y="64" font-size="7.5" fill="#1d4fa8" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle" font-weight="600">Joined MyDesk ↑</text>
+          <!-- x labels -->
+          <text x="22"  y="79" font-size="7.5" fill="#c4cbd6" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle">Jan</text>
+          <text x="55"  y="79" font-size="7.5" fill="#c4cbd6" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle">Feb</text>
+          <text x="88"  y="79" font-size="7.5" fill="#c4cbd6" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle">Mar</text>
+          <text x="118" y="79" font-size="7.5" fill="#c4cbd6" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle">Apr</text>
+          <text x="148" y="79" font-size="7.5" fill="#2563c8" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle" font-weight="600">May</text>
+          <text x="178" y="79" font-size="7.5" fill="#9aa3b0" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle">Jun</text>
+          <text x="208" y="79" font-size="7.5" fill="#9aa3b0" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle">Jul</text>
+          <text x="258" y="79" font-size="7.5" fill="#16a34a" font-family="Plus Jakarta Sans,sans-serif" text-anchor="middle" font-weight="600">Aug</text>
+        </svg>
+
+        <div class="dash-rule"></div>
+        <div class="dash-stats">
+          <div class="dash-stat">
+            <div class="ds-num" style="color:var(--success);">$4,280</div>
+            <div class="ds-label">This month</div>
+          </div>
+          <div class="dash-stat">
+            <div class="ds-num">$312</div>
+            <div class="ds-label">Before MyDesk</div>
+          </div>
+          <div class="dash-stat">
+            <div class="ds-num" style="color:var(--accent);">↑340%</div>
+            <div class="ds-label">Revenue growth</div>
+          </div>
+        </div>
+      </div>
+      <div class="float-pill pill-bottom">
+        <span class="pill-dot-sm" style="background:#16a34a;"></span>
+        Real seller. Real numbers.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="section-eyebrow">Sound familiar?</div>
+    <h2>You're putting in the work.<br>The tools just aren't helping.</h2>
+    <p class="section-lead">Every seller we talked to said the same thing — they're spending hours on research and still launching products that don't land. Here's why.</p>
+
+    <div class="problem-grid">
+      <div class="p-card">
+        <div class="p-num">01</div>
+        <h3>You find out a trend is hot — after it already peaked</h3>
+        <p>By the time something shows up on YouTube or Reddit, the sellers who moved first already own the niche. You're left competing on price with a dozen copycats.</p>
+      </div>
+      <div class="p-card">
+        <div class="p-num">02</div>
+        <h3>Nobody tells you what words to actually use</h3>
+        <p>Knowing a product is trending doesn't mean your listing will get found. The phrases that drive traffic change constantly, and figuring them out from scratch takes time you don't have.</p>
+      </div>
+      <div class="p-card">
+        <div class="p-num">03</div>
+        <h3>Design styles move faster than you can keep up</h3>
+        <p>You design something that looks great — then realize three weeks later that buyers have already moved on to the next aesthetic. Without a clear signal, you're always a step behind.</p>
+      </div>
+      <div class="p-card">
+        <div class="p-num">04</div>
+        <h3>There's no single place to see how you're doing</h3>
+        <p>Four stores, four dashboards, no big picture. You're checking platforms individually, doing the math in your head, and still not sure which products are actually moving the needle.</p>
+      </div>
+    </div>
+
+    <div class="pullquote">
+      <q>I don't need more data — I just need something simple, easy to read, and that actually works.</q>
+      <cite>— Jackson F., 21 · Etsy seller · Fort Myers, FL</cite>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="container">
+    <div class="section-eyebrow">What MyDesk does</div>
+    <h2>Everything you need to<br>make a good call, fast.</h2>
+    <p class="section-lead">We built MyDesk to replace the hours of research with one clear answer: here's what's worth selling, here's how to list it, and here's how your stores are performing.</p>
+
+    <div class="features-grid">
+      <div class="f-card">
+        <div class="f-icon">📈</div>
+        <h3>Trend timing — rising, peaking, or already fading</h3>
+        <p>Every trend gets a lifecycle score so you know exactly where it stands. You'll see which ones still have runway and which ones to skip — before you spend a dollar on product development.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-icon">✍️</div>
+        <h3>The phrases that actually get your listings found</h3>
+        <p>MyDesk shows you the search terms and listing language that top sellers are using right now across Etsy, Amazon, and TikTok Shop. Copy what works. Stop guessing from scratch.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-icon">🎨</div>
+        <h3>Design trends, updated weekly</h3>
+        <p>Know which styles, palettes, and aesthetics are performing before you start designing. We track what's getting clicks so you can create products that feel current the week they go live.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-icon">📊</div>
+        <h3>All your stores in one dashboard</h3>
+        <p>Connect every store and see your full picture in one view — sales, conversion, trending products, and what needs attention. No more tab-switching or mental math across four platforms.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="section-eyebrow">How it works</div>
+    <h2>Four steps from idea<br>to listed product.</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-body">
+          <h3>Open MyDesk and see what's moving today</h3>
+          <p>Every morning, MyDesk updates its trend feed across Etsy, Amazon, TikTok Shop, and Shopify. Each trend has a lifecycle score — so before you do anything else, you already know what's worth your time.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-body">
+          <h3>Check if it's actually worth going after</h3>
+          <p>Run the trend through the product validation tool. It looks at demand, how saturated the niche is, estimated profit margin, and how long the window is likely to stay open. You walk away with a clear yes or no.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-body">
+          <h3>Get the phrases and design direction to build around</h3>
+          <p>Pick up the listing phrases that are driving traffic right now, along with the design styles and visual trends that are converting in that niche. No more starting from a blank page.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div class="step-body">
+          <h3>Track how it performs alongside everything else</h3>
+          <p>Once your product is live, watch it in your dashboard next to your other stores and listings. See what's growing, what's stalling, and where to put your energy next.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-eyebrow">Pricing</div>
+    <h2>Pick the plan that fits<br>where you're at.</h2>
+    <p class="section-lead">Start free, upgrade when you're ready. No annual commitment required.</p>
+
+    <div class="pricing-wrap">
+      <div class="p-tier">
+        <div class="tier-label">Free</div>
+        <div class="tier-price">$0</div>
+        <div class="tier-cadence">always free</div>
+        <div class="tier-rule"></div>
+        <ul class="tier-list">
+          <li>Weekly trend digest</li>
+          <li>Community access</li>
+          <li>2 product validations per month</li>
+          <li class="off">Real-time trend data</li>
+          <li class="off">Store dashboard</li>
+          <li class="off">Listing phrase library</li>
+        </ul>
+        <a href="#cta" class="btn-outline">Join the Waitlist</a>
+      </div>
+
+      <div class="p-tier popular">
+        <div class="popular-tag">Most Popular</div>
+        <div class="tier-label">Starter</div>
+        <div class="tier-price"><sup>$</sup>19<span style="font-size:1.35rem">.99</span></div>
+        <div class="tier-cadence">per month</div>
+        <div class="tier-rule"></div>
+        <ul class="tier-list">
+          <li>Daily trend tracking — Etsy + Amazon</li>
+          <li>Trend lifecycle scoring</li>
+          <li>Listing phrase library</li>
+          <li>Weekly design trend updates</li>
+          <li>Product viability tool</li>
+          <li>Single store dashboard</li>
+          <li class="off">Multi-store tracking</li>
+          <li class="off">1-on-1 coach sessions</li>
+        </ul>
+        <a href="#cta" class="btn-filled">Join the Waitlist</a>
+      </div>
+
+      <div class="p-tier">
+        <div class="tier-label">Pro</div>
+        <div class="tier-price"><sup>$</sup>39<span style="font-size:1.35rem">.99</span></div>
+        <div class="tier-cadence">per month</div>
+        <div class="tier-rule"></div>
+        <ul class="tier-list">
+          <li>Everything in Starter</li>
+          <li>All platforms including TikTok Shop + Shopify</li>
+          <li>Multi-store performance dashboard</li>
+          <li>Saturation and competitor analysis</li>
+          <li>Ad spend readiness scoring</li>
+          <li>1-on-1 coach sessions (2× per month)</li>
+          <li>Founding member community</li>
+          <li>Priority feature access</li>
+        </ul>
+        <a href="#cta" class="btn-outline">Join the Waitlist</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <h2>Your next winning product<br>is already trending.</h2>
+  <p>Get on the waitlist. Founding members lock in 40% off every plan — for life.</p>
+  <div class="email-row">
+    <input type="email" class="email-field" placeholder="your@email.com" />
+    <button class="btn-white">Join the Waitlist</button>
+  </div>
+  <p class="cta-footnote">No spam. No pressure. Unsubscribe whenever you want.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">My<span>Desk</span></span>
+  <small>© 2026 MyDesk. Built for sellers who are done figuring it out alone.</small>
+</footer>
+
+<script>
+  document.querySelector('.email-row button').addEventListener('click', function() {
+    const input = document.querySelector('.email-field');
+    const val = input.value.trim();
+    if (!val || !val.includes('@')) {
+      input.style.borderColor = 'rgba(255,100,100,0.7)';
+      input.focus();
+      return;
+    }
+    input.style.borderColor = 'rgba(255,255,255,0.75)';
+    this.textContent = "You're on the list ✓";
+    this.style.background = '#dcfce7';
+    this.style.color = '#15803d';
+    this.disabled = true;
+    input.disabled = true;
+    input.style.opacity = '0.5';
+  });
+</script>
+</body>
+</html>
